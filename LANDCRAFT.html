@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="sl1r4ck">
+    <title>LANDCRAFT - Servidor de Minecraft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Minecraft', 'Arial', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect fill="%2344aa44" width="32" height="32"/><rect fill="%2355bb55" x="32" width="32" height="32"/><rect fill="%2355bb55" y="32" width="32" height="32"/><rect fill="%2366cc66" x="32" y="32" width="32" height="32"/></svg>');
+            background-size: 64px 64px;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #8b4513 0%, #654321 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid #ffd700;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .minecraft-title {
+            font-size: 4rem;
+            text-shadow: 4px 4px 0px #000;
+            letter-spacing: 4px;
+            color: #ffd700;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 4px 4px 0px #000, 0 0 20px #ffd700; }
+            to { text-shadow: 4px 4px 0px #000, 0 0 40px #ffd700, 0 0 60px #ffa500; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            color: #aaa;
+        }
+
+        .skin-display {
+            position: fixed;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 0;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .skin-display img {
+            width: 400px;
+            height: auto;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 30px rgba(255,215,0,0.5));
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section {
+            background: rgba(40, 40, 40, 0.95);
+            margin: 2rem 0;
+            padding: 2rem;
+            border: 3px solid #654321;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(255,215,0,0.3);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: #ffd700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 0px #000;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 0.5rem;
+        }
+
+        .aternos-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: #fff;
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            text-decoration: none;
+            border: 3px solid #000;
+            border-radius: 5px;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.2s;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px #000;
+            margin: 1rem 0;
+        }
+
+        .aternos-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+            background: linear-gradient(135deg, #f7931e 0%, #ff6b35 100%);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .social-btn {
+            background: #5865F2;
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            text-decoration: none;
+            border-radius: 5px;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .social-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .download-card {
+            background: rgba(60, 60, 60, 0.8);
+            padding: 1.5rem;
+            border: 2px solid #555;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .download-card:hover {
+            background: rgba(80, 80, 80, 0.9);
+            border-color: #ffd700;
+            transform: scale(1.05);
+        }
+
+        .download-card h3 {
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 0.5rem;
+            color: #4af;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .download-link:hover {
+            color: #6cf;
+            text-decoration: underline;
+        }
+
+        .lore-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .feature-list li:before {
+            content: "⛏️";
+            position: absolute;
+            left: 0;
+        }
+
+        footer {
+            background: rgba(20, 20, 20, 0.95);
+            padding: 2rem;
+            text-align: center;
+            border-top: 3px solid #654321;
+            margin-top: 3rem;
+        }
+
+        .author-info {
+            color: #ffd700;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        input, textarea {
+            padding: 1rem;
+            background: rgba(60, 60, 60, 0.8);
+            border: 2px solid #555;
+            color: #fff;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: #fff;
+            padding: 1rem;
+            border: 3px solid #000;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        @media (max-width: 768px) {
+            .minecraft-title {
+                font-size: 2.5rem;
+            }
+            .skin-display {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 class="minecraft-title">LANDCRAFT</h1>
+        <p class="subtitle">🎮 El servidor donde tu imaginación cobra vida 🎮</p>
+    </header>
+
+    <div class="container">
+        <div class="section">
+            <h2 class="section-title">🌍 Lore del Servidor</h2>
+            <div class="lore-content">
+                <p><strong>Bienvenido a LANDCRAFT</strong>, un mundo donde la creatividad no tiene límites. Aquí, cada jugador es un arquitecto de su propio destino, un constructor de sueños y un creador de historias épicas.</p>
+                <br>
+                <p>En nuestro servidor, podrás:</p>
+                <ul class="feature-list">
+                    <li><strong>Crear todo lo que imagines:</strong> Desde majestuosos castillos hasta complejas máquinas de redstone</li>
+                    <li><strong>Sistema económico eficiente:</strong> Intercambia, vende y compra recursos con otros jugadores</li>
+                    <li><strong>Roleplay inmersivo:</strong> Vive aventuras únicas y crea tu propia historia</li>
+                    <li><strong>Comunidad solidaria:</strong> Haz nuevas amistades y ayúdense mutuamente</li>
+                    <li><strong>Colaboración:</strong> Trabaja en equipo para construir proyectos monumentales</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🚀 Únete al Servidor</h2>
+            <p>¿Quieres encender el servidor cuando esté cerrado? ¡Crea tu cuenta en Aternos y solicita permisos!</p>
+            <a href="https://aternos.org/go/" target="_blank" class="aternos-btn">🎮 Crear Cuenta en Aternos</a>
+            <p style="margin-top: 1rem; color: #aaa;">Una vez creada tu cuenta, contacta con sl1r4ck para recibir permisos de encendido del servidor.</p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">💬 Sugerencias</h2>
+            <p>¿Tienes ideas para mejorar LANDCRAFT? ¡Compártelas con nosotros!</p>
+            <form onsubmit="alert('¡Gracias por tu sugerencia! Contacta a sl1r4ck directamente para enviársela.'); return false;">
+                <input type="text" placeholder="Tu nombre de Minecraft" required>
+                <textarea placeholder="Cuéntanos tu sugerencia..." rows="5" required></textarea>
+                <button type="submit" class="submit-btn">Enviar Sugerencia</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">❓ Dudas</h2>
+            <p>¿Necesitas ayuda? Deja tu pregunta aquí y te responderemos lo antes posible.</p>
+            <form onsubmit="alert('¡Pregunta recibida! Contacta a sl1r4ck directamente para obtener respuesta.'); return false;">
+                <input type="text" placeholder="Tu nombre de Minecraft" required>
+                <textarea placeholder="¿Cuál es tu duda?" rows="5" required></textarea>
+                <button type="submit" class="submit-btn">Enviar Duda</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🎨 Texture Packs Recomendados</h2>
+            <div class="download-grid">
+                <div class="download-card">
+                    <h3>Faithful 32x</h3>
+                    <p>Mejora las texturas manteniendo el estilo vanilla</p>
+                    <a href="https://faithfulpack.net/downloads" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>Mizuno's 16 Craft</h3>
+                    <p>Texturas detalladas y coloridas</p>
+                    <a href="https://www.curseforge.com/minecraft/texture-packs/mizunos-16-craft" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>Bare Bones</h3>
+                    <p>Estilo minimalista y limpio</p>
+                    <a href="https://www.curseforge.com/minecraft/texture-packs/bare-bones-texture-pack" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>Quadral</h3>
+                    <p>Texturas realistas y atmosféricas</p>
+                    <a href="https://www.curseforge.com/minecraft/texture-packs/quadral" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">✨ Shaders Recomendados</h2>
+            <div class="download-grid">
+                <div class="download-card">
+                    <h3>Bliss Shaders</h3>
+                    <p>Iluminación vibrante y colorida</p>
+                    <a href="https://modrinth.com/shader/bliss-shader" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>ComplementaryShaders</h3>
+                    <p>Balance perfecto entre rendimiento y calidad</p>
+                    <a href="https://modrinth.com/shader/complementary-shaders" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>BSL Shaders</h3>
+                    <p>Clásico shader con excelente rendimiento</p>
+                    <a href="https://modrinth.com/shader/bsl-shaders" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>Vanilla Plus Shaders</h3>
+                    <p>Mejora sutil del estilo vanilla</p>
+                    <a href="https://modrinth.com/shader/vanilla-plus-shader" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>MakeUp Ultra Fast</h3>
+                    <p>Optimizado para PCs de bajos recursos</p>
+                    <a href="https://modrinth.com/shader/makeup-ultra-fast-shaders" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+                <div class="download-card">
+                    <h3>Kappa Shaders</h3>
+                    <p>Realismo extremo y calidad cinematográfica</p>
+                    <a href="https://modrinth.com/shader/kappa-shader" target="_blank" class="download-link">⬇️ Descargar</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🌐 Redes Sociales</h2>
+            <p>Sígueme y mantente actualizado sobre el servidor:</p>
+            <div class="social-links">
+                <a href="https://www.youtube.com/@sl1r4ck" target="_blank" class="social-btn" style="background: #FF0000;">📺 YouTube: @sl1r4ck</a>
+                <a href="https://www.twitch.tv/sl1r4ck" target="_blank" class="social-btn" style="background: #9146FF;">📡 Twitch: sl1r4ck</a>
+                <a href="https://twitter.com/sl1r4ck" target="_blank" class="social-btn" style="background: #1DA1F2;">🐦 Twitter: @sl1r4ck</a>
+                <a href="https://www.instagram.com/sl1r4ck" target="_blank" class="social-btn" style="background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);">📷 Instagram: @sl1r4ck</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 LANDCRAFT - Todos los derechos reservados</p>
+        <p class="author-info">⚡ Página creada por sl1r4ck ⚡</p>
+        <p style="color: #888; margin-top: 0.5rem;">Minecraft es una marca registrada de Mojang AB</p>
+    </footer>
+</body>
+</html>
